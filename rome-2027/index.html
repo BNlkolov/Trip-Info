@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Пътуване Рим</title>
-<meta name="claude:search" content="Кратка мобилна страница за пътуване до Рим на български: полетите с дати и часове, мястото за спане и вариантите за придвижване от летището до него и обратно, с бутони за маршрут в Google Maps. Има общ албум със снимки, карта за мача на Олимпико, обратно броене, прогноза за времето, общи разходи за делене и спешни телефони. Червена заглавна лента със силует на Рим и папамобил с трима, които махат и карти с варианти.">
+<meta name="claude:search" content="Кратка мобилна страница за пътуване до Рим на български: полетите с дати и часове, мястото за спане и вариантите за придвижване от летището до него и обратно, с бутони за маршрут в Google Maps. Има общ списък с барчета, общ албум със снимки, карта за мача на Олимпико, обратно броене, прогноза за времето, общи разходи за делене и спешни телефони. Червена заглавна лента със силует на Рим и папамобил с трима, които махат и карти с варианти.">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday travel, short and practical
@@ -78,6 +78,14 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .ph span{position:absolute;left:0;bottom:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:13px;padding:10px 6px 4px}
 .ph button{position:absolute;top:4px;right:4px;border:0;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;min-width:32px;height:32px;font:inherit;font-size:14px;cursor:pointer;padding:0 8px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chips button{font:inherit;font-weight:600;min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.bar{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.bar>div{flex:1}
+.bar b{font-size:18px}
+.bar .tag{display:inline-block;font-size:13px;font-weight:600;background:var(--line);border-radius:99px;padding:0 8px;margin-left:6px;white-space:nowrap}
+.bar a.mp{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;background:var(--red);color:#fff;text-decoration:none;font-weight:600;font-size:15px}
 </style>
 </head>
 <body>
@@ -137,6 +145,18 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
     <div id="bal"></div>
     <button class="btn" type="button" id="copy" style="margin-top:10px">Копирай сметката</button> <span class="sub" id="copied"></span>
     <p class="sub">Разходите се делят по равно между Бобан, Стоян и Явор. <span id="sync">Зареждам…</span></p>
+  </div>
+  <h2>Барчета</h2>
+  <div class="card">
+    <div class="chips" id="barF"></div>
+    <div id="bars"></div>
+    <form class="add" id="addBar">
+      <input type="text" id="bName" placeholder="Име на бара" aria-label="Име на бара" maxlength="80">
+      <select id="bArea" aria-label="Къде"><option>До къмпинга</option><option>Център</option></select>
+      <input type="text" id="bNote" placeholder="Цена, бележка" aria-label="Бележка" maxlength="160">
+      <button class="btn" type="submit">Добави</button>
+    </form>
+    <p class="sub" id="barStat">Всеки може да добавя барове и всички ги виждат.</p>
   </div>
   <h2>Снимки</h2>
   <div class="card">
@@ -230,6 +250,22 @@ $("#bal").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
   if(b.dataset.unpay!=null){const p=pays[+b.dataset.unpay];
     if(shared){if(p.id==null)return;apiT("trip_settlements",`?id=eq.${encodeURIComponent(p.id)}`,{method:"DELETE"}).then(load).catch(()=>setSync("Не се отмени. Опитайте пак."));}
     else{pays.splice(+b.dataset.unpay,1);store.set("-pays",pays);drawBudget();}}});
+/* bars */
+let bars=store.get("-bars",[]),barArea="Всички";
+const drawBars=()=>{const A=["Всички","До къмпинга","Център"];
+  $("#barF").innerHTML=A.map(a=>`<button type="button" data-area="${a}" aria-pressed="${a===barArea}">${a}</button>`).join("");
+  const L=bars.filter(b=>barArea==="Всички"||b.area===barArea);
+  $("#bars").innerHTML=L.length?L.map(b=>`<div class="bar"><div><b>${esc(b.name)}</b><span class="tag">${esc(b.area)}</span>${b.note?`<div class="sub">${esc(b.note)}</div>`:""}${b.by?`<div class="sub">добавил: ${esc(b.by)}</div>`:""}</div><a class="mp" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.name+", Roma")}" target="_blank" rel="noopener">Карта</a><button class="x" type="button" data-bar="${b.id}" aria-label="Изтрий">×</button></div>`).join(""):`<p class="sub">Още няма барове тук. Добавете първия.</p>`;};
+const loadBars=()=>apiT("trip_places",`?trip=eq.${DB.trip}&kind=eq.bar&select=id,name,area,note,added_by&order=created_at`).then(r=>{bars=r.map(b=>({id:b.id,name:b.name,area:b.area,note:b.note,by:b.added_by}));store.set("-bars",bars);drawBars();}).catch(()=>{});
+$("#barF").addEventListener("click",e=>{const b=e.target.closest("[data-area]");if(b){barArea=b.dataset.area;drawBars();}});
+$("#addBar").addEventListener("submit",e=>{e.preventDefault();const n=$("#bName").value.trim();if(!n)return;
+  const row={trip:DB.trip,kind:"bar",name:n,area:$("#bArea").value,note:$("#bNote").value.trim(),added_by:names[+($("#pWho").value||0)]||""};
+  $("#barStat").textContent="Записвам…";
+  apiT("trip_places","",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(row)}).then(()=>{$("#bName").value="";$("#bNote").value="";$("#barStat").textContent="Добавено.";loadBars();}).catch(()=>{$("#barStat").textContent="Не се записа. Проверете интернета.";});});
+$("#bars").addEventListener("click",e=>{const b=e.target.closest("[data-bar]");if(!b)return;
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Изтрий?";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="×";}},3000);return;}
+  apiT("trip_places",`?id=eq.${encodeURIComponent(b.dataset.bar)}`,{method:"DELETE"}).then(loadBars);});
+drawBars();if(shared){loadBars();setInterval(loadBars,30000);}
 /* photos */
 const BK="trip-photos",SH={apikey:DB.key,Authorization:"Bearer "+DB.key};
 $("#pWho").innerHTML=names.map((n,i)=>`<option value="${i}">${esc(n)} качва</option>`).join("");
