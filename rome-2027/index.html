@@ -20,8 +20,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3
 h1,h2,.time{font-family:Cinzel,Georgia,serif;line-height:1.1;margin:0}
 .cover{background:var(--red);color:#fff6ec;position:relative;overflow:hidden}
 .cov-in{max-width:900px;margin:0 auto;padding:22px max(5vw,16px) 6px}
-.cover h1{font-size:clamp(40px,9vw,64px)}
-.cover p{margin:4px 0 8px;color:#ffe3c9}
+.cover h1{font-size:clamp(48px,12vw,72px)}
+.cover p{margin:2px 0 4px;color:#ffe3c9;font-size:18px}
 .sky{display:block;width:100%;height:clamp(110px,22vw,190px)}
 @media(prefers-reduced-motion:no-preference){.sun{animation:sun 6s ease-in-out infinite alternate}@keyframes sun{to{transform:translateY(6px)}}}
 main{max-width:900px;margin:0 auto;padding:8px max(5vw,16px) 40px}
@@ -43,10 +43,8 @@ h2{font-size:28px;color:light-dark(var(--red),#f0a58f);margin:24px 0 10px}
 .opt p{margin:2px 0 0;color:var(--mut);font-size:15px}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--red);color:#fff;text-decoration:none;font-weight:600;margin-top:6px}
 .btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.cd{flex:none;background:rgba(0,0,0,.28);border-radius:12px;padding:8px 14px;text-align:center;line-height:1.15}
-.cd b{display:block;font-family:Cinzel,Georgia,serif;font-size:24px;color:#ffd79a;white-space:nowrap}
-.cd span{font-size:14px;color:#ffe3c9}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cd{background:#6e1a10;color:#ffe3c9;text-align:center;padding:10px 16px 12px;font-size:16px}
+.cd b{font-family:Cinzel,Georgia,serif;font-size:24px;color:#ffd79a;white-space:nowrap;margin:0 6px}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line)}
 .chk input[type=checkbox]{width:22px;height:22px;accent-color:var(--red);flex:none}
 .chk label{flex:1}.chk.on label{text-decoration:line-through;color:var(--mut)}
@@ -70,7 +68,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 <body>
 <header class="cover">
   <div class="cov-in">
-    <div class="top"><h1 id="t">Рим</h1><div class="cd" id="cd"></div></div>
+    <h1 id="t">Рим</h1>
     <p id="sub"></p>
       </div>
   <svg class="sky" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -97,6 +95,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
     <use href="#pine" x="1060" y="130"/><use href="#pine" x="1130" y="150" transform="translate(1130 150) scale(.6) translate(-1130 -150)"/>
     <path d="M0 176 Q400 166 800 174 T1200 170 V200 H0Z" fill="#6e1a10"/>
   </svg>
+  <div class="cd" id="cd"></div>
 </header>
 <main>
   <h2>Полети</h2>
@@ -130,7 +129,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 <script>
 {
 /* ===== ДАННИ ЗА ПЪТУВАНЕТО: за нова дестинация сменете само тук ===== */
-const TRIP={city:"Рим",dates:"10–13 януари 2027 · 3 души · 3 нощувки"};
+const TRIP={city:"Рим",dates:"10 – 13 януари 2027"};
 const FLIGHTS=[
   {lbl:"Отиване · неделя, 10.01",from:"София",fromC:"SOF",dep:"07:10",to:"Рим, Фиумичино",toC:"FCO",arr:"08:15",fl:"Wizz Air W6 4315"},
   {lbl:"Връщане · сряда, 13.01",from:"Рим, Чампино",fromC:"CIA",dep:"11:00",to:"София",toC:"SOF",arr:"13:45",fl:"Ryanair FR 626"}
@@ -160,7 +159,7 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(KEY+k));return
 const eur=n=>"€"+n.toFixed(2).replace(".",",");
 /* countdown */
 const cd=()=>{const now=Date.now(),a=Date.parse(START),b=Date.parse(END);let h;
-  if(now<a){const ms=a-now,d=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5);h=d>0?`<b>${d} ${d===1?"ден":"дни"} ${hh} ч</b><span>до полета</span>`:`<b>${hh} ч</b><span>до полета</span>`;}
+  if(now<a){const ms=a-now,d=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5);h=d>0?`Остават<b>${d} ${d===1?"ден":"дни"} ${hh} ч</b>до полета`:`Остават<b>${hh} ч</b>до полета`;}
   else if(now<b)h="<b>Приятно пътуване!</b>";else h="<b>Добре дошли у дома</b>";
   $("#cd").innerHTML=h;};
 cd();setInterval(cd,60000);
