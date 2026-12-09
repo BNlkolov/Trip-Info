@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Пътуване Рим</title>
-<meta name="claude:search" content="Кратка мобилна страница за пътуване до Рим на български: полетите с дати и часове, мястото за спане и вариантите за придвижване от летището до него и обратно, с бутони за маршрут в Google Maps. Червена заглавна лента със силует на Рим и карти с варианти.">
+<meta name="claude:search" content="Кратка мобилна страница за пътуване до Рим на български: полетите с дати и часове, мястото за спане и вариантите за придвижване от летището до него и обратно, с бутони за маршрут в Google Maps. Има обратно броене, прогноза за времето, списък за багажа, бюджет за делене на разходите и спешни телефони. Червена заглавна лента със силует на Рим и карти с варианти.">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday travel, short and practical
@@ -12,7 +12,7 @@
    PICTURE skyline band (Colosseum, St Peter dome, pines) plus large flight times
    COLOUR Pompeian red header, white ground, ochre accent
    TYPE Cinzel for titles and times + Source Sans 3
-   LAYOUT header, flight cards, stay card, transfer cards; one column on phone */
+   LAYOUT header with countdown, flights, stay, transfers, weather, checklist, budget, emergency; one column on phone */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#16100e);--ink:light-dark(#1d1512,#f3ebe4);--mut:light-dark(#6b5a52,#b9a89e);--red:#9e2a1c;--gold:#e5a21a;--card:light-dark(#fbf6f2,#221916);--line:light-dark(#eadfd6,#3a2c26)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -41,6 +41,26 @@ h2{font-size:28px;color:light-dark(var(--red),#f0a58f);margin:24px 0 10px}
 .opt p{margin:2px 0 0;color:var(--mut);font-size:15px}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--red);color:#fff;text-decoration:none;font-weight:600;margin-top:6px}
 .btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cd{display:inline-block;margin:2px 0 10px;background:rgba(0,0,0,.25);border-radius:12px;padding:6px 14px;font-weight:600}
+.cd b{font-family:Cinzel,Georgia,serif;font-size:28px;color:#ffd79a;margin-right:6px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line)}
+.chk input[type=checkbox]{width:22px;height:22px;accent-color:var(--red);flex:none}
+.chk label{flex:1}.chk.on label{text-decoration:line-through;color:var(--mut)}
+.x{border:0;background:none;color:var(--mut);font-size:22px;min-width:44px;min-height:44px;cursor:pointer}
+form.add{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+input[type=text],input[type=number],select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);flex:1 1 120px}
+button.btn{border:0;font:inherit;font-weight:600;cursor:pointer}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+.tbl td{padding:8px 4px;border-bottom:1px solid var(--line)}
+.tbl td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pos{color:light-dark(#1d6b2a,#7fd08f)}.neg{color:light-dark(var(--red),#f0a58f)}
+.wx{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:8px}
+.wx div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+.wx b{display:block;font-size:20px}
+.sos{display:grid;gap:6px}
+.sos .big{font-family:Cinzel,Georgia,serif;font-size:34px;color:var(--red)}
 </style>
 </head>
 <body>
@@ -48,6 +68,7 @@ h2{font-size:28px;color:light-dark(var(--red),#f0a58f);margin:24px 0 10px}
   <div class="cov-in">
     <h1 id="t">Рим</h1>
     <p id="sub"></p>
+    <div class="cd" id="cd"></div>
       </div>
   <svg class="sky" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
@@ -81,6 +102,28 @@ h2{font-size:28px;color:light-dark(var(--red),#f0a58f);margin:24px 0 10px}
   <div class="card" id="stay"></div>
   <h2>Придвижване</h2>
   <div class="grid" id="legs"></div>
+  <h2>Времето</h2>
+  <div class="card" id="wx"></div>
+  <h2>Не забравяй</h2>
+  <div class="card"><div id="list"></div>
+    <form class="add" id="addItem"><input type="text" id="newItem" placeholder="Добави нещо…" aria-label="Нов ред"><button class="btn" type="submit">Добави</button></form>
+    <p class="sub">Отметките се пазят на този телефон.</p></div>
+  <h2>Бюджет</h2>
+  <div class="card">
+    <div class="names" id="names"></div>
+    <form class="add" id="addExp">
+      <input type="text" id="eWhat" placeholder="За какво" aria-label="За какво">
+      <input type="text" id="eAmt" placeholder="€" inputmode="decimal" aria-label="Сума в евро" style="flex:0 1 110px">
+      <select id="eWho" aria-label="Кой плати"></select>
+      <button class="btn" type="submit">Добави</button>
+    </form>
+    <table class="tbl" id="exps"></table>
+    <div id="bal"></div>
+    <button class="btn" type="button" id="copy" style="margin-top:10px">Копирай сметката</button> <span class="sub" id="copied"></span>
+    <p class="sub">Разходите се делят по равно между тримата. Записват се само на този телефон, затова е добре един човек да води бюджета и да прати сметката в чата.</p>
+  </div>
+  <h2>При спешност</h2>
+  <div class="card sos" id="sos"></div>
 </main>
 <script>
 {
@@ -97,6 +140,10 @@ const LEGS=[
   {h:"Къмпингът → Чампино",when:"ср 13.01, на летището около 09:00",from:STAY.gps,to:"Ciampino Airport, Rome",opts:[
     {t:"Автобус 246 + метро A + автобус 520",p:"€1,50 на човек",d:"около 1 ч 30 мин",best:1,x:"05:45 автобус 246 от къмпинга до Cornelia, метро линия A до Cinecittà, автобус 520 до летище Чампино (около 3 на час, пътят е около 15 мин). Един градски билет BIT за €1,50 важи 100 минути за всички автобуси плюс едно метро; ако пътят продължи повече, трябва нов. С тръгване в 05:45 ще сте там доста преди 09:00, така че има запас."}]}
 ];
+const START="2027-01-10T07:10:00+02:00", END="2027-01-13T13:45:00+02:00";
+const WX={lat:41.8863,lon:12.4068,from:"2027-01-10",to:"2027-01-13",avg:"Обикновено през януари в Рим е 3–13°C и често вали. Вземете яке, шал и непромокаеми обувки."};
+const CHECK=["Лична карта","Европейска здравна карта (ЕЗОК)","Бордна карта Wizz Air (в приложението)","Бордна карта Ryanair (онлайн check-in)","Ръчен багаж по размерите на двете авиокомпании","Зарядно и външна батерия","Банкова карта и малко кеш в евро","Яке, шал, чадър","Удобни обувки","Билети за Cotral (от Tabacchi на летището)"];
+const SOS={eu:"112",embassy:{name:"Посолство на България в Рим",addr:"Via Pietro Paolo Rubens 21, 00197 Roma",tel:["+39 06 322 46 40","+39 06 322 46 43"],duty:"+39 349 492 7764",consul:"+39 06 360 04367"}};
 /* ===== КРАЙ НА ДАННИТЕ ===== */
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -105,6 +152,56 @@ $("#t").textContent=TRIP.city;
 $("#sub").textContent=TRIP.dates;
 $("#flights").innerHTML=FLIGHTS.map(f=>`<div class="card"><div class="lbl">${esc(f.lbl)}</div><div class="route"><div><div class="time">${esc(f.dep)}</div>${esc(f.from)} <span class="sub">${esc(f.fromC)}</span></div><div class="arr">→</div><div><div class="time">${esc(f.arr)}</div>${esc(f.to)} <span class="sub">${esc(f.toC)}</span></div></div><div class="sub">${esc(f.fl)}</div></div>`).join("");
 $("#stay").innerHTML=`<b>${esc(STAY.name)}</b><div>${esc(STAY.address)}</div><div class="sub">${esc(STAY.note)}</div><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STAY.gps)}" target="_blank" rel="noopener">На картата</a>`;
+const KEY="trip-rome-2027";
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(KEY+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}}};
+const eur=n=>"€"+n.toFixed(2).replace(".",",");
+/* countdown */
+const cd=()=>{const now=Date.now(),a=Date.parse(START),b=Date.parse(END);let h;
+  if(now<a){const ms=a-now,d=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5);h=d>0?`<b>${d}</b> ${d===1?"ден":"дни"} и ${hh} ч до полета`:`<b>${hh}</b> ч до полета`;}
+  else if(now<b)h="<b>Приятно пътуване!</b>";else h="<b>Добре дошли у дома</b>";
+  $("#cd").innerHTML=h;};
+cd();setInterval(cd,60000);
+/* weather */
+const WC=c=>c===0?"ясно":c<=2?"малко облаци":c===3?"облачно":c<=48?"мъгла":c<=67?"дъжд":c<=77?"сняг":c<=82?"превалявания":"гръмотевици";
+$("#wx").innerHTML=`<p style="margin:0">${esc(WX.avg)}</p><p class="sub" id="wxs">Прогнозата за 10–13 януари ще се появи тук автоматично около 16 дни преди пътуването.</p>`;
+fetch(`https://api.open-meteo.com/v1/forecast?latitude=${WX.lat}&longitude=${WX.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FRome&start_date=${WX.from}&end_date=${WX.to}`)
+ .then(r=>r.ok?r.json():Promise.reject()).then(j=>{const D=j.daily;if(!D||!D.time)return;
+  const days=["нд","пн","вт","ср","чт","пт","сб"];
+  $("#wxs").outerHTML=`<div class="wx">${D.time.map((t,i)=>`<div>${days[new Date(t+"T12:00:00").getDay()]} ${t.slice(8,10)}.${t.slice(5,7)}<b>${Math.round(D.temperature_2m_min[i])}…${Math.round(D.temperature_2m_max[i])}°</b><span class="sub">${WC(D.weather_code[i])}${D.precipitation_probability_max[i]!=null?", дъжд "+D.precipitation_probability_max[i]+"%":""}</span></div>`).join("")}</div><p class="sub">Прогноза от Open-Meteo.</p>`;}).catch(()=>{});
+/* checklist */
+let checks=store.get("-chk",{}),extra=store.get("-extra",[]);
+const drawList=()=>{const all=[...CHECK.map((t,i)=>({t,id:"p"+i})),...extra.map((t,i)=>({t,id:"e"+i,e:i}))];
+  $("#list").innerHTML=all.map(x=>`<div class="chk${checks[x.id]?" on":""}"><input type="checkbox" id="c-${x.id}" data-c="${x.id}" ${checks[x.id]?"checked":""}><label for="c-${x.id}">${esc(x.t)}</label>${x.e!=null?`<button class="x" type="button" data-del="${x.e}" aria-label="Изтрий">×</button>`:""}</div>`).join("");};
+$("#list").addEventListener("change",e=>{const c=e.target.dataset.c;if(c){checks[c]=e.target.checked;store.set("-chk",checks);drawList();}});
+$("#list").addEventListener("click",e=>{const d=e.target.dataset.del;if(d!=null){extra.splice(+d,1);const n={};for(const k in checks)if(k[0]==="p")n[k]=checks[k];checks=n;store.set("-extra",extra);store.set("-chk",checks);drawList();}});
+$("#addItem").addEventListener("submit",e=>{e.preventDefault();const v=$("#newItem").value.trim();if(!v)return;extra.push(v);store.set("-extra",extra);$("#newItem").value="";drawList();});
+drawList();
+/* budget */
+let names=store.get("-names",["Човек 1","Човек 2","Човек 3"]),exps=store.get("-exps",[]);
+const drawNames=()=>{$("#names").innerHTML=names.map((n,i)=>`<input type="text" id="n${i}" data-n="${i}" value="${esc(n)}" aria-label="Име ${i+1}">`).join("");};
+const calc=()=>{const tot=exps.reduce((a,x)=>a+x.a,0),share=tot/names.length,bal=names.map((_,i)=>exps.filter(x=>x.w===i).reduce((a,x)=>a+x.a,0)-share);
+  const deb=bal.map((b,i)=>({i,b})).filter(x=>x.b<-0.005).map(x=>({...x,b:-x.b})),cre=bal.map((b,i)=>({i,b})).filter(x=>x.b>0.005),moves=[];
+  for(const d of deb){for(const c of cre){if(d.b<0.005)break;const m=Math.min(d.b,c.b);if(m<0.005)continue;moves.push([d.i,c.i,m]);d.b-=m;c.b-=m;}}
+  return{tot,share,bal,moves};};
+const drawBudget=()=>{$("#eWho").innerHTML=names.map((n,i)=>`<option value="${i}">${esc(n)} плати</option>`).join("");
+  $("#exps").innerHTML=exps.map((x,i)=>`<tr><td>${esc(x.t)}</td><td>${esc(names[x.w]??"")}</td><td class="n">${eur(x.a)}</td><td style="width:44px"><button class="x" type="button" data-x="${i}" aria-label="Изтрий">×</button></td></tr>`).join("");
+  const r=calc();
+  $("#bal").innerHTML=exps.length?`<p><b>Общо ${eur(r.tot)}</b> · по ${eur(r.share)} на човек</p>${r.moves.length?r.moves.map(([a,b,m])=>`<div>${esc(names[a])} дава на ${esc(names[b])} <b>${eur(m)}</b></div>`).join(""):"<div>Всички са на чисто.</div>"}`:`<p class="sub">Още няма разходи. Добавете първия, например билетите за Cotral.</p>`;};
+$("#names").addEventListener("input",e=>{const i=e.target.dataset.n;if(i!=null){names[+i]=e.target.value||"Човек "+(+i+1);store.set("-names",names);drawBudget();}});
+$("#addExp").addEventListener("submit",e=>{e.preventDefault();const a=parseFloat(String($("#eAmt").value).replace(",","."));if(!(a>0))return;exps.push({t:$("#eWhat").value.trim()||"Разход",a,w:+$("#eWho").value});store.set("-exps",exps);$("#eWhat").value="";$("#eAmt").value="";drawBudget();});
+$("#exps").addEventListener("click",e=>{const i=e.target.dataset.x;if(i!=null){exps.splice(+i,1);store.set("-exps",exps);drawBudget();}});
+$("#copy").addEventListener("click",()=>{const r=calc();const txt=["Бюджет Рим",...exps.map(x=>`${x.t}: ${eur(x.a)} (${names[x.w]})`),`Общо ${eur(r.tot)}, по ${eur(r.share)} на човек`,...r.moves.map(([a,b,m])=>`${names[a]} → ${names[b]}: ${eur(m)}`)].join("\n");
+  const ok=()=>{$("#copied").textContent="Копирано";};
+  try{navigator.clipboard.writeText(txt).then(ok,()=>{$("#copied").textContent="Не се копира";});}catch(e){$("#copied").textContent="Не се копира";}});
+drawNames();drawBudget();
+/* sos */
+const E=SOS.embassy;
+$("#sos").innerHTML=`<div><span class="big">${SOS.eu}</span> Единен номер за спешни случаи (полиция, линейка, пожарна)</div>
+<div><b>${esc(E.name)}</b><br>${esc(E.addr)}</div>
+<div>Телефон: ${E.tel.map(t=>`<a href="tel:${t.replace(/ /g,"")}">${esc(t)}</a>`).join(", ")}</div>
+<div>Денонощен дежурен: <a href="tel:${E.duty.replace(/ /g,"")}">${esc(E.duty)}</a></div>
+<div>Консулска служба: <a href="tel:${E.consul.replace(/ /g,"")}">${esc(E.consul)}</a></div>
+<div><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(E.addr)}" target="_blank" rel="noopener">Посолството на картата</a></div>`;
 $("#legs").innerHTML=LEGS.map(L=>`<div class="card"><div class="lbl">${esc(L.when)}</div><b style="font-size:20px">${esc(L.h)}</b>${L.opts.map(o=>`<div class="opt${o.best?" best":""}"><b>${esc(o.t)}</b> · <span class="price">${esc(o.p)}</span> · ${esc(o.d)}${o.best?" · препоръчваме":""}<p>${esc(o.x)}</p></div>`).join("")}<a class="btn" href="${dir(L.from,L.to)}" target="_blank" rel="noopener">Маршрут в Google Maps</a></div>`).join("");
 }
 </script>
