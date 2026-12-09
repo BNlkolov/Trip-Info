@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Пътуване Рим</title>
-<meta name="claude:search" content="Кратка мобилна страница за пътуване до Рим на български: полетите с дати и часове, мястото за спане и вариантите за придвижване от летището до него и обратно, с бутони за маршрут в Google Maps. Има карта за мача на Олимпико, обратно броене, прогноза за времето, общи разходи за делене и спешни телефони. Червена заглавна лента със силует на Рим и папамобил с трима, които махат и карти с варианти.">
+<meta name="claude:search" content="Кратка мобилна страница за пътуване до Рим на български: полетите с дати и часове, мястото за спане и вариантите за придвижване от летището до него и обратно, с бутони за маршрут в Google Maps. Има общ албум със снимки, карта за мача на Олимпико, обратно броене, прогноза за времето, общи разходи за делене и спешни телефони. Червена заглавна лента със силует на Рим и папамобил с трима, които махат и карти с варианти.">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday travel, short and practical
@@ -63,6 +63,15 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .wx b{display:block;font-size:20px}
 .sos{display:grid;gap:6px}
 .sos .big{font-family:Cinzel,Georgia,serif;font-size:34px;color:var(--red)}
+.paid{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px}
+.paid .btn{margin:0;min-height:36px;padding:0 12px;font-size:15px}
+.done{color:var(--mut);font-size:15px;display:flex;align-items:center;gap:4px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px;margin-top:10px}
+.ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph span{position:absolute;left:0;bottom:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:13px;padding:10px 6px 4px}
+.ph button{position:absolute;top:4px;right:4px;border:0;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;min-width:32px;height:32px;font:inherit;font-size:14px;cursor:pointer;padding:0 8px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 </style>
 </head>
 <body>
@@ -123,6 +132,12 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
     <button class="btn" type="button" id="copy" style="margin-top:10px">Копирай сметката</button> <span class="sub" id="copied"></span>
     <p class="sub">Разходите се делят по равно между Бобан, Стоян и Явор. <span id="sync">Зареждам…</span></p>
   </div>
+  <h2>Снимки</h2>
+  <div class="card">
+    <div class="add"><select id="pWho" aria-label="Кой качва"></select><label class="btn" for="pFile" style="margin:0">Качи снимки</label><input class="vh" type="file" id="pFile" accept="image/*" multiple></div>
+    <p class="sub" id="pStat">Всеки може да качва снимки и всички ги виждат. Натиснете снимка, за да я отворите в цял размер.</p>
+    <div class="gal" id="gal"></div>
+  </div>
   <h2>При спешност</h2>
   <div class="card sos" id="sos"></div>
 </main>
@@ -143,7 +158,7 @@ const LEGS=[
 ];
 const START="2027-01-10T07:10:00+02:00", END="2027-01-13T13:45:00+02:00";
 const WX={lat:41.8863,lon:12.4068,from:"2027-01-10",to:"2027-01-13",avg:"Обикновено през януари в Рим е 3–13°C и често вали. Вземете яке, шал и непромокаеми обувки."};
-const DB={url:"https://nzyavdbavwsyxlbvohcg.supabase.co",key:"sb_publishable_o2molGQ3lQ-1pLnNRGvtYA_BYwK7-VE",trip:"rome-2027"}; // общи разходи (Supabase); празно = само на телефона
+const DB={url:"https://nzyavdbavwsyxlbvohcg.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im56eWF2ZGJhdndzeXhsYnZvaGNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MDQ0MDEsImV4cCI6MjExMjM4MDQwMX0.uM-7-LzUfzj_zxGSBUDJQ7II0mnrSsJ8xKTXwYi2SUY",trip:"rome-2027"}; // общи разходи (Supabase); празно = само на телефона
 const MATCH={title:"Рома – Верона",when:"вторник, 12.01, 21:00",where:"Стадион Олимпико",addr:"Stadio Olimpico, Viale dei Gladiatori, Roma",
   go:"Тръгнете от къмпинга около 19:00. Автобус 247 до метро Cipro, метро A две спирки до Ottaviano, после автобус 32 до Piazzale della Farnesina, на няколко минути пеша от стадиона. Пътят е около 1 час. Градски билет BIT €1,50 на човек.",
   back:"Мачът свършва около 23:00, а метрото обикновено спира около 23:30, затова връщането е най-трудната част. Може да мине и с нощен автобус, но най-сигурно е такси: около €20–25 за тримата, поръчано през приложение (FreeNow или itTaxi). Последната совалка на къмпинга е в 20:00, тя не помага.",
@@ -180,24 +195,52 @@ fetch(`https://api.open-meteo.com/v1/forecast?latitude=${WX.lat}&longitude=${WX.
   $("#wxs").outerHTML=`<div class="wx">${D.time.map((t,i)=>`<div>${days[new Date(t+"T12:00:00").getDay()]} ${t.slice(8,10)}.${t.slice(5,7)}<b>${Math.round(D.temperature_2m_min[i])}…${Math.round(D.temperature_2m_max[i])}°</b><span class="sub">${WC(D.weather_code[i])}${D.precipitation_probability_max[i]!=null?", дъжд "+D.precipitation_probability_max[i]+"%":""}</span></div>`).join("")}</div><p class="sub">Прогноза от Open-Meteo.</p>`;}).catch(()=>{});
 /* budget */
 const names=TRAVELERS;let exps=store.get("-exps",[]);
-const calc=()=>{const tot=exps.reduce((a,x)=>a+x.a,0),share=tot/names.length,bal=names.map((_,i)=>exps.filter(x=>x.w===i).reduce((a,x)=>a+x.a,0)-share);
+let pays=store.get("-pays",[]);
+const calc=()=>{const tot=exps.reduce((a,x)=>a+x.a,0),share=tot/names.length,bal=names.map((_,i)=>exps.filter(x=>x.w===i).reduce((a,x)=>a+x.a,0)-share+pays.filter(p=>p.f===i).reduce((a,p)=>a+p.a,0)-pays.filter(p=>p.t===i).reduce((a,p)=>a+p.a,0));
   const deb=bal.map((b,i)=>({i,b})).filter(x=>x.b<-0.005).map(x=>({...x,b:-x.b})),cre=bal.map((b,i)=>({i,b})).filter(x=>x.b>0.005),moves=[];
   for(const d of deb){for(const c of cre){if(d.b<0.005)break;const m=Math.min(d.b,c.b);if(m<0.005)continue;moves.push([d.i,c.i,m]);d.b-=m;c.b-=m;}}
   return{tot,share,bal,moves};};
 const drawBudget=()=>{$("#eWho").innerHTML=names.map((n,i)=>`<option value="${i}">${esc(n)} плати</option>`).join("");
   $("#exps").innerHTML=exps.map((x,i)=>`<tr><td>${esc(x.t)}</td><td>${esc(names[x.w]??"")}</td><td class="n">${eur(x.a)}</td><td style="width:44px"><button class="x" type="button" data-x="${i}" aria-label="Изтрий">×</button></td></tr>`).join("");
   const r=calc();
-  $("#bal").innerHTML=exps.length?`<p><b>Общо ${eur(r.tot)} · по ${eur(r.share)} на човек</b></p>${r.moves.length?r.moves.map(([a,b,m])=>`<div>${esc(names[a])} дава на ${esc(names[b])} <b>${eur(m)}</b></div>`).join(""):"<div>Всички са на чисто.</div>"}`:`<p class="sub">Още няма разходи. Добавете първия, например билетите за Cotral.</p>`;};
+  $("#bal").innerHTML=exps.length?`<p><b>Общо ${eur(r.tot)} · по ${eur(r.share)} на човек</b></p>${r.moves.length?r.moves.map(([a,b,m])=>`<div class="paid"><span>${esc(names[a])} дава на ${esc(names[b])} <b>${eur(m)}</b></span><button class="btn" type="button" data-pay="${a},${b},${m.toFixed(2)}">Платено</button></div>`).join(""):"<div><b>Всички са на чисто.</b></div>"}${pays.map((p,i)=>`<div class="done">✓ ${esc(names[p.f])} върна на ${esc(names[p.t])} ${eur(p.a)}<button class="x" type="button" data-unpay="${i}" aria-label="Отмени">×</button></div>`).join("")}`:`<p class="sub">Още няма разходи. Добавете първия, например билетите за Cotral.</p>`;};
 const shared=!!(DB.url&&DB.key),H={apikey:DB.key,"Content-Type":"application/json"};if(DB.key.startsWith("eyJ"))H.Authorization="Bearer "+DB.key;
-const api=(q,o={})=>fetch(DB.url+"/rest/v1/trip_expenses"+q,{...o,headers:{...H,...(o.headers||{})}}).then(r=>{if(!r.ok)throw r;return r.status===204?null:r.json()});
+const apiT=(tb,q,o={})=>fetch(DB.url+"/rest/v1/"+tb+q,{...o,headers:{...H,...(o.headers||{})}}).then(r=>{if(!r.ok)throw r;return r.status===204?null:r.json()});
+const api=(q,o)=>apiT("trip_expenses",q,o);
 const setSync=t=>{$("#sync").textContent=t};
-const load=()=>api(`?trip=eq.${DB.trip}&select=id,what,amount,payer&order=created_at`).then(rows=>{exps=rows.map(r=>({id:r.id,t:r.what,a:+r.amount,w:names.indexOf(r.payer)})).filter(x=>x.w>=0);store.set("-exps",exps);drawBudget();setSync("Общо за всички, обновено "+new Date().toLocaleTimeString("bg-BG",{hour:"2-digit",minute:"2-digit"}));}).catch(()=>setSync("Няма връзка. Показвам последното записано."));
+const load=()=>Promise.all([api(`?trip=eq.${DB.trip}&select=id,what,amount,payer&order=created_at`),apiT("trip_settlements",`?trip=eq.${DB.trip}&select=id,from_name,to_name,amount&order=created_at`)]).then(([rows,ps])=>{exps=rows.map(r=>({id:r.id,t:r.what,a:+r.amount,w:names.indexOf(r.payer)})).filter(x=>x.w>=0);pays=ps.map(p=>({id:p.id,f:names.indexOf(p.from_name),t:names.indexOf(p.to_name),a:+p.amount})).filter(p=>p.f>=0&&p.t>=0);store.set("-exps",exps);store.set("-pays",pays);drawBudget();setSync("Общо за всички, обновено "+new Date().toLocaleTimeString("bg-BG",{hour:"2-digit",minute:"2-digit"}));}).catch(()=>setSync("Няма връзка. Показвам последното записано."));
 $("#addExp").addEventListener("submit",e=>{e.preventDefault();const a=parseFloat(String($("#eAmt").value).replace(",","."));if(!(a>0))return;const x={t:$("#eWhat").value.trim()||"Разход",a,w:+$("#eWho").value};$("#eWhat").value="";$("#eAmt").value="";
   if(shared){setSync("Записвам…");api("",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({trip:DB.trip,what:x.t,amount:x.a,payer:names[x.w]})}).then(load).catch(()=>setSync("Не се записа. Проверете интернета и опитайте пак."));}
   else{exps.push(x);store.set("-exps",exps);drawBudget();}});
 $("#exps").addEventListener("click",e=>{const i=e.target.dataset.x;if(i==null)return;const x=exps[+i];
   if(shared){if(x.id==null)return;setSync("Изтривам…");api(`?id=eq.${encodeURIComponent(x.id)}`,{method:"DELETE"}).then(load).catch(()=>setSync("Не се изтри. Опитайте пак."));}
   else{exps.splice(+i,1);store.set("-exps",exps);drawBudget();}});
+$("#bal").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.pay){const [f,t,a]=b.dataset.pay.split(",");const p={f:+f,t:+t,a:+a};
+    if(shared){setSync("Записвам…");apiT("trip_settlements","",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({trip:DB.trip,from_name:names[p.f],to_name:names[p.t],amount:p.a})}).then(load).catch(()=>setSync("Не се записа. Опитайте пак."));}
+    else{pays.push(p);store.set("-pays",pays);drawBudget();}}
+  if(b.dataset.unpay!=null){const p=pays[+b.dataset.unpay];
+    if(shared){if(p.id==null)return;apiT("trip_settlements",`?id=eq.${encodeURIComponent(p.id)}`,{method:"DELETE"}).then(load).catch(()=>setSync("Не се отмени. Опитайте пак."));}
+    else{pays.splice(+b.dataset.unpay,1);store.set("-pays",pays);drawBudget();}}});
+/* photos */
+const BK="trip-photos",SH={apikey:DB.key,Authorization:"Bearer "+DB.key};
+$("#pWho").innerHTML=names.map((n,i)=>`<option value="${i}">${esc(n)} качва</option>`).join("");
+try{const w=store.get("-who",null);if(w!=null)$("#pWho").value=w;}catch(e){}
+$("#pWho").addEventListener("change",()=>store.set("-who",$("#pWho").value));
+const pubUrl=n=>`${DB.url}/storage/v1/object/public/${BK}/${DB.trip}/${encodeURIComponent(n)}`;
+let photos=[];
+const drawPhotos=()=>{$("#gal").innerHTML=photos.map(p=>{const w=names[+p.name.split("_")[0]]||"";return `<div class="ph"><a href="${pubUrl(p.name)}" target="_blank" rel="noopener"><img src="${pubUrl(p.name)}" loading="lazy" alt="Снимка от ${esc(w)}"></a>${w?`<span>${esc(w)}</span>`:""}<button type="button" data-del="${esc(p.name)}" aria-label="Изтрий">×</button></div>`}).join("");};
+const loadPhotos=()=>fetch(`${DB.url}/storage/v1/object/list/${BK}`,{method:"POST",headers:{...SH,"Content-Type":"application/json"},body:JSON.stringify({prefix:DB.trip+"/",limit:1000,sortBy:{column:"created_at",order:"desc"}})}).then(r=>r.ok?r.json():Promise.reject()).then(a=>{photos=a.filter(x=>x.name&&x.name.endsWith(".jpg"));drawPhotos();}).catch(()=>{});
+const shrink=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(),"image/jpeg",0.82);};im.onerror=()=>{URL.revokeObjectURL(u);no();};im.src=u;});
+$("#pFile").addEventListener("change",async e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length)return;let done=0,bad=0;
+  for(const f of fs){$("#pStat").textContent=`Качвам ${done+1} от ${fs.length}…`;
+    try{const b=await shrink(f);const n=`${$("#pWho").value}_${Date.now()}_${Math.random().toString(36).slice(2,7)}.jpg`;
+      const r=await fetch(`${DB.url}/storage/v1/object/${BK}/${DB.trip}/${n}`,{method:"POST",headers:{...SH,"Content-Type":"image/jpeg"},body:b});if(!r.ok)throw r;done++;}catch(x){bad++;}}
+  $("#pStat").textContent=bad?`Качени ${done}, не се качиха ${bad}. Проверете интернета и опитайте пак.`:`Качени ${done} ${done===1?"снимка":"снимки"}.`;loadPhotos();});
+$("#gal").addEventListener("click",e=>{const b=e.target.closest("button[data-del]");if(!b)return;
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Изтрий?";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="×";}},3000);return;}
+  fetch(`${DB.url}/storage/v1/object/${BK}/${DB.trip}/${encodeURIComponent(b.dataset.del)}`,{method:"DELETE",headers:SH}).then(loadPhotos);});
+if(shared){loadPhotos();setInterval(loadPhotos,30000);}
 if(shared){load();setInterval(load,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load();});}
 $("#copy").addEventListener("click",()=>{const r=calc();const txt=["Общи разходи Рим",...exps.map(x=>`${x.t}: ${eur(x.a)} (${names[x.w]})`),`Общо ${eur(r.tot)}, по ${eur(r.share)} на човек`,...r.moves.map(([a,b,m])=>`${names[a]} → ${names[b]}: ${eur(m)}`)].join("\n");
   const ok=()=>{$("#copied").textContent="Копирано";};
