@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Пътуване Рим</title>
-<meta name="claude:search" content="Кратка мобилна страница за пътуване до Рим на български: полетите с дати и часове, мястото за спане и вариантите за придвижване от летището до него и обратно, с бутони за маршрут в Google Maps. Има обратно броене, прогноза за времето, общи разходи за делене и спешни телефони. Червена заглавна лента със силует на Рим и папамобил с трима, които махат и карти с варианти.">
+<meta name="claude:search" content="Кратка мобилна страница за пътуване до Рим на български: полетите с дати и часове, мястото за спане и вариантите за придвижване от летището до него и обратно, с бутони за маршрут в Google Maps. Има карта за мача на Олимпико, обратно броене, прогноза за времето, общи разходи за делене и спешни телефони. Червена заглавна лента със силует на Рим и папамобил с трима, които махат и карти с варианти.">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday travel, short and practical
@@ -106,6 +106,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
   <div class="card" id="stay"></div>
   <h2>Придвижване</h2>
   <div class="grid" id="legs"></div>
+  <h2>Мачът</h2>
+  <div class="card" id="match"></div>
   <h2>Времето</h2>
   <div class="card" id="wx"></div>
   <h2>Общи разходи</h2>
@@ -142,6 +144,10 @@ const LEGS=[
 const START="2027-01-10T07:10:00+02:00", END="2027-01-13T13:45:00+02:00";
 const WX={lat:41.8863,lon:12.4068,from:"2027-01-10",to:"2027-01-13",avg:"Обикновено през януари в Рим е 3–13°C и често вали. Вземете яке, шал и непромокаеми обувки."};
 const DB={url:"https://nzyavdbavwsyxlbvohcg.supabase.co",key:"sb_publishable_o2molGQ3lQ-1pLnNRGvtYA_BYwK7-VE",trip:"rome-2027"}; // общи разходи (Supabase); празно = само на телефона
+const MATCH={title:"Рома – Верона",when:"вторник, 12.01, 21:00",where:"Стадион Олимпико",addr:"Stadio Olimpico, Viale dei Gladiatori, Roma",
+  go:"Тръгнете от къмпинга около 19:00. Автобус 247 до метро Cipro, метро A две спирки до Ottaviano, после автобус 32 до Piazzale della Farnesina, на няколко минути пеша от стадиона. Пътят е около 1 час. Градски билет BIT €1,50 на човек.",
+  back:"Мачът свършва около 23:00, а метрото обикновено спира около 23:30, затова връщането е най-трудната част. Може да мине и с нощен автобус, но най-сигурно е такси: около €20–25 за тримата, поръчано през приложение (FreeNow или itTaxi). Последната совалка на къмпинга е в 20:00, тя не помага.",
+  tips:["Билетите в Италия са на име: всеки носи лична карта, проверяват я на входа.","Отидете поне час преди началото; проверката е бавна.","Без големи чанти, бутилки и чадъри с остър връх."]};
 const TRAVELERS=["Бобан","Стоян","Явор"];
 const SOS={eu:"112",embassy:{name:"Посолство на България в Рим",addr:"Via Pietro Paolo Rubens 21, 00197 Roma",tel:["+39 06 322 46 40","+39 06 322 46 43"],duty:"+39 349 492 7764",consul:"+39 06 360 04367"}};
 /* ===== КРАЙ НА ДАННИТЕ ===== */
@@ -205,6 +211,10 @@ $("#sos").innerHTML=`<div><span class="big">${SOS.eu}</span> Единен ном
 <div>Денонощен дежурен: <a href="tel:${E.duty.replace(/ /g,"")}">${esc(E.duty)}</a></div>
 <div>Консулска служба: <a href="tel:${E.consul.replace(/ /g,"")}">${esc(E.consul)}</a></div>
 <div><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(E.addr)}" target="_blank" rel="noopener">Посолството на картата</a></div>`;
+$("#match").innerHTML=`<div class="lbl">${esc(MATCH.when)}</div><b style="font-size:22px">${esc(MATCH.title)}</b><div>${esc(MATCH.where)}</div>
+<div class="opt best"><b>Отиване</b><p>${esc(MATCH.go)}</p></div><div class="opt"><b>Връщане</b><p>${esc(MATCH.back)}</p></div>
+<ul style="margin:8px 0;padding-left:20px">${MATCH.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+<a class="btn" href="${dir(STAY.gps,MATCH.addr)}" target="_blank" rel="noopener">Маршрут до стадиона</a> <a class="btn" href="${dir(MATCH.addr,STAY.gps)}" target="_blank" rel="noopener">Маршрут обратно</a>`;
 $("#legs").innerHTML=LEGS.map(L=>`<div class="card"><div class="lbl">${esc(L.when)}</div><b style="font-size:20px">${esc(L.h)}</b>${L.opts.map(o=>`<div class="opt${o.best?" best":""}"><b>${esc(o.t)}</b> · <span class="price">${esc(o.p)}</span> · ${esc(o.d)}${o.best?" · препоръчваме":""}<p>${esc(o.x)}</p></div>`).join("")}<a class="btn" href="${dir(L.from,L.to)}" target="_blank" rel="noopener">Маршрут в Google Maps</a></div>`).join("");
 }
 </script>
