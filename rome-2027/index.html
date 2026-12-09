@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Пътуване Рим</title>
-<meta name="claude:search" content="Кратка мобилна страница за пътуване до Рим на български: полетите с дати и часове, мястото за спане и вариантите за придвижване от летището до него и обратно, с бутони за маршрут в Google Maps. Има обратно броене, прогноза за времето, списък за багажа, общи разходи за делене и спешни телефони. Червена заглавна лента със силует на Рим и карти с варианти.">
+<meta name="claude:search" content="Кратка мобилна страница за пътуване до Рим на български: полетите с дати и часове, мястото за спане и вариантите за придвижване от летището до него и обратно, с бутони за маршрут в Google Maps. Има обратно броене, прогноза за времето, общи разходи за делене и спешни телефони. Червена заглавна лента със силует на Рим и карти с варианти.">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday travel, short and practical
@@ -12,7 +12,7 @@
    PICTURE skyline band (Colosseum, St Peter dome, pines) plus large flight times
    COLOUR Pompeian red header, white ground, ochre accent
    TYPE Cinzel for titles and times + Source Sans 3
-   LAYOUT header with countdown, flights, stay, transfers, weather, checklist, budget, emergency; one column on phone */
+   LAYOUT header with countdown, flights, stay, transfers, weather, budget, emergency; one column on phone */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#16100e);--ink:light-dark(#1d1512,#f3ebe4);--mut:light-dark(#6b5a52,#b9a89e);--red:#9e2a1c;--gold:#e5a21a;--card:light-dark(#fbf6f2,#221916);--line:light-dark(#eadfd6,#3a2c26)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -106,10 +106,6 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
   <div class="grid" id="legs"></div>
   <h2>Времето</h2>
   <div class="card" id="wx"></div>
-  <h2>Не забравяй</h2>
-  <div class="card"><div id="list"></div>
-    <form class="add" id="addItem"><input type="text" id="newItem" placeholder="Добави нещо…" aria-label="Нов ред"><button class="btn" type="submit">Добави</button></form>
-    <p class="sub">Отметките се пазят на този телефон.</p></div>
   <h2>Общи разходи</h2>
   <div class="card">
     <form class="add" id="addExp">
@@ -143,7 +139,6 @@ const LEGS=[
 ];
 const START="2027-01-10T07:10:00+02:00", END="2027-01-13T13:45:00+02:00";
 const WX={lat:41.8863,lon:12.4068,from:"2027-01-10",to:"2027-01-13",avg:"Обикновено през януари в Рим е 3–13°C и често вали. Вземете яке, шал и непромокаеми обувки."};
-const CHECK=["Лична карта","Европейска здравна карта (ЕЗОК)","Бордна карта Wizz Air (в приложението)","Бордна карта Ryanair (онлайн check-in)","Ръчен багаж по размерите на двете авиокомпании","Зарядно и външна батерия","Банкова карта и малко кеш в евро","Яке, шал, чадър","Удобни обувки","Билети за Cotral (от Tabacchi на летището)"];
 const DB={url:"https://nzyavdbavwsyxlbvohcg.supabase.co",key:"sb_publishable_o2molGQ3lQ-1pLnNRGvtYA_BYwK7-VE",trip:"rome-2027"}; // общи разходи (Supabase); празно = само на телефона
 const TRAVELERS=["Бобан","Стоян","Явор"];
 const SOS={eu:"112",embassy:{name:"Посолство на България в Рим",addr:"Via Pietro Paolo Rubens 21, 00197 Roma",tel:["+39 06 322 46 40","+39 06 322 46 43"],duty:"+39 349 492 7764",consul:"+39 06 360 04367"}};
@@ -171,14 +166,6 @@ fetch(`https://api.open-meteo.com/v1/forecast?latitude=${WX.lat}&longitude=${WX.
  .then(r=>r.ok?r.json():Promise.reject()).then(j=>{const D=j.daily;if(!D||!D.time)return;
   const days=["нд","пн","вт","ср","чт","пт","сб"];
   $("#wxs").outerHTML=`<div class="wx">${D.time.map((t,i)=>`<div>${days[new Date(t+"T12:00:00").getDay()]} ${t.slice(8,10)}.${t.slice(5,7)}<b>${Math.round(D.temperature_2m_min[i])}…${Math.round(D.temperature_2m_max[i])}°</b><span class="sub">${WC(D.weather_code[i])}${D.precipitation_probability_max[i]!=null?", дъжд "+D.precipitation_probability_max[i]+"%":""}</span></div>`).join("")}</div><p class="sub">Прогноза от Open-Meteo.</p>`;}).catch(()=>{});
-/* checklist */
-let checks=store.get("-chk",{}),extra=store.get("-extra",[]);
-const drawList=()=>{const all=[...CHECK.map((t,i)=>({t,id:"p"+i})),...extra.map((t,i)=>({t,id:"e"+i,e:i}))];
-  $("#list").innerHTML=all.map(x=>`<div class="chk${checks[x.id]?" on":""}"><input type="checkbox" id="c-${x.id}" data-c="${x.id}" ${checks[x.id]?"checked":""}><label for="c-${x.id}">${esc(x.t)}</label>${x.e!=null?`<button class="x" type="button" data-del="${x.e}" aria-label="Изтрий">×</button>`:""}</div>`).join("");};
-$("#list").addEventListener("change",e=>{const c=e.target.dataset.c;if(c){checks[c]=e.target.checked;store.set("-chk",checks);drawList();}});
-$("#list").addEventListener("click",e=>{const d=e.target.dataset.del;if(d!=null){extra.splice(+d,1);const n={};for(const k in checks)if(k[0]==="p")n[k]=checks[k];checks=n;store.set("-extra",extra);store.set("-chk",checks);drawList();}});
-$("#addItem").addEventListener("submit",e=>{e.preventDefault();const v=$("#newItem").value.trim();if(!v)return;extra.push(v);store.set("-extra",extra);$("#newItem").value="";drawList();});
-drawList();
 /* budget */
 const names=TRAVELERS;let exps=store.get("-exps",[]);
 const calc=()=>{const tot=exps.reduce((a,x)=>a+x.a,0),share=tot/names.length,bal=names.map((_,i)=>exps.filter(x=>x.w===i).reduce((a,x)=>a+x.a,0)-share);
