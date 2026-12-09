@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Пътуване Рим</title>
-<meta name="claude:search" content="Кратка мобилна страница за пътуване до Рим на български: полетите с дати и часове, мястото за спане и вариантите за придвижване от летището до него и обратно, с бутони за маршрут в Google Maps. Червена заглавна лента и карти с варианти.">
+<meta name="claude:search" content="Кратка мобилна страница за пътуване до Рим на български: полетите с дати и часове, мястото за спане и вариантите за придвижване от летището до него и обратно, с бутони за маршрут в Google Maps. Червена заглавна лента със силует на Рим и карти с варианти.">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday travel, short and practical
    IDEA a boarding-pass booklet: one card per leg, nothing extra
-   PICTURE the two flight cards themselves, large times
+   PICTURE skyline band (Colosseum, St Peter dome, pines) plus large flight times
    COLOUR Pompeian red header, white ground, ochre accent
    TYPE Cinzel for titles and times + Source Sans 3
    LAYOUT header, flight cards, stay card, transfer cards; one column on phone */
@@ -18,9 +18,12 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
 h1,h2,.time{font-family:Cinzel,Georgia,serif;line-height:1.1;margin:0}
-header{background:var(--red);color:#fff6ec;padding:24px max(5vw,16px)}
-header h1{font-size:clamp(40px,9vw,60px)}
-header p{margin:4px 0 0;color:#ffe3c9}
+.cover{background:var(--red);color:#fff6ec;position:relative;overflow:hidden}
+.cov-in{max-width:900px;margin:0 auto;padding:22px max(5vw,16px) 6px}
+.cover h1{font-size:clamp(40px,9vw,64px)}
+.cover p{margin:4px 0 8px;color:#ffe3c9}
+.sky{display:block;width:100%;height:clamp(110px,22vw,190px)}
+@media(prefers-reduced-motion:no-preference){.sun{animation:sun 6s ease-in-out infinite alternate}@keyframes sun{to{transform:translateY(6px)}}}
 main{max-width:900px;margin:0 auto;padding:8px max(5vw,16px) 40px}
 h2{font-size:28px;color:light-dark(var(--red),#f0a58f);margin:24px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
@@ -41,7 +44,36 @@ h2{font-size:28px;color:light-dark(var(--red),#f0a58f);margin:24px 0 10px}
 </style>
 </head>
 <body>
-<header><h1>Рим</h1><p id="sub"></p></header>
+<header class="cover">
+  <div class="cov-in">
+    <h1 id="t">Рим</h1>
+    <p id="sub"></p>
+      </div>
+  <svg class="sky" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9e2a1c"/><stop offset="1" stop-color="#c2552a"/></linearGradient>
+      <g id="pine"><rect x="-3" y="-6" width="6" height="46" fill="#3a140c"/><ellipse cx="0" cy="-10" rx="44" ry="16" fill="#4a1a10"/><ellipse cx="-8" cy="-16" rx="28" ry="9" fill="#5c2214"/></g>
+    </defs>
+    <rect width="1200" height="200" fill="url(#g1)"/>
+    <circle class="sun" cx="930" cy="70" r="34" fill="#e5a21a"/>
+    <path d="M0 160 Q300 140 600 150 T1200 146 V200 H0Z" fill="#b0482a"/>
+    <g fill="#7a2414">
+      <path d="M640 150 V96 h14 v-8 h10 l20 -40 a26 26 0 0 1 52 0 l20 40 h10 v8 h14 V150Z"/>
+      <rect x="706" y="24" width="10" height="14"/>
+    </g>
+    <g fill="#5e1b0f">
+      <path d="M250 160 V84 Q330 62 430 66 Q500 70 530 86 V160Z"/>
+    </g>
+    <g fill="#c2552a">
+      <g id="arches"><rect x="262" y="98" width="16" height="20" rx="8"/><rect x="292" y="94" width="16" height="22" rx="8"/><rect x="322" y="92" width="16" height="22" rx="8"/><rect x="352" y="90" width="16" height="22" rx="8"/><rect x="382" y="90" width="16" height="22" rx="8"/><rect x="412" y="90" width="16" height="22" rx="8"/><rect x="442" y="92" width="16" height="22" rx="8"/><rect x="472" y="94" width="16" height="22" rx="8"/><rect x="502" y="98" width="16" height="20" rx="8"/></g>
+      <use href="#arches" y="34"/>
+    </g>
+    <use href="#pine" x="120" y="132"/><use href="#pine" x="190" y="146" transform="translate(190 146) scale(.7) translate(-190 -146)"/>
+    <use href="#pine" x="590" y="140" transform="translate(590 140) scale(.8) translate(-590 -140)"/>
+    <use href="#pine" x="1060" y="130"/><use href="#pine" x="1130" y="150" transform="translate(1130 150) scale(.6) translate(-1130 -150)"/>
+    <path d="M0 176 Q400 166 800 174 T1200 170 V200 H0Z" fill="#6e1a10"/>
+  </svg>
+</header>
 <main>
   <h2>Полети</h2>
   <div class="grid" id="flights"></div>
@@ -71,7 +103,7 @@ const LEGS=[
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dir=(o,d)=>"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(o)+"&destination="+encodeURIComponent(d)+"&travelmode=transit";
-$("header h1").textContent=TRIP.city;
+$("#t").textContent=TRIP.city;
 $("#sub").textContent=TRIP.dates;
 $("#flights").innerHTML=FLIGHTS.map(f=>`<div class="card"><div class="lbl">${esc(f.lbl)}</div><div class="route"><div><div class="time">${esc(f.dep)}</div>${esc(f.from)} <span class="sub">${esc(f.fromC)}</span></div><div class="arr">→</div><div><div class="time">${esc(f.arr)}</div>${esc(f.to)} <span class="sub">${esc(f.toC)}</span></div></div><div class="sub">${esc(f.fl)}</div></div>`).join("");
 $("#stay").innerHTML=`<b>${esc(STAY.name)}</b><div>${esc(STAY.address)}</div><div class="sub">${esc(STAY.note)}</div><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STAY.gps)}" target="_blank" rel="noopener">На картата</a>`;
