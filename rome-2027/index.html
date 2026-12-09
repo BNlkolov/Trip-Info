@@ -29,10 +29,12 @@ h2{font-size:28px;color:light-dark(var(--red),#f0a58f);margin:24px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .lbl{font-weight:700;color:var(--mut);font-size:15px}
-.route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:8px;margin:6px 0}
-.route div:last-child{text-align:right}
+.route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px;margin:8px 0}
+.route>div:last-child{text-align:right}
+.city{font-weight:600;line-height:1.3}
+.code{color:var(--mut);font-size:15px}
 .time{font-size:34px;white-space:nowrap}
-.arr{color:var(--gold);font-size:26px;padding-bottom:6px}
+.arr{color:var(--gold);font-size:26px;line-height:38px}
 .sub{color:var(--mut);font-size:15px}
 .opt{border-left:4px solid var(--gold);padding:2px 0 2px 12px;margin:10px 0}
 .opt.best{border-left-color:var(--red)}
@@ -41,9 +43,10 @@ h2{font-size:28px;color:light-dark(var(--red),#f0a58f);margin:24px 0 10px}
 .opt p{margin:2px 0 0;color:var(--mut);font-size:15px}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--red);color:#fff;text-decoration:none;font-weight:600;margin-top:6px}
 .btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.cd{position:absolute;z-index:2;top:12px;right:max(3vw,12px);background:rgba(0,0,0,.3);border-radius:12px;padding:6px 12px;font-weight:600;text-align:right;line-height:1.2;max-width:45%}
-.cd b{display:block;font-family:Cinzel,Georgia,serif;font-size:26px;color:#ffd79a}
-.cov-in{position:relative}
+.cd{flex:none;background:rgba(0,0,0,.28);border-radius:12px;padding:8px 14px;text-align:center;line-height:1.15}
+.cd b{display:block;font-family:Cinzel,Georgia,serif;font-size:24px;color:#ffd79a;white-space:nowrap}
+.cd span{font-size:14px;color:#ffe3c9}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line)}
 .chk input[type=checkbox]{width:22px;height:22px;accent-color:var(--red);flex:none}
 .chk label{flex:1}.chk.on label{text-decoration:line-through;color:var(--mut)}
@@ -66,9 +69,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 </head>
 <body>
 <header class="cover">
-  <div class="cd" id="cd"></div>
   <div class="cov-in">
-    <h1 id="t">Рим</h1>
+    <div class="top"><h1 id="t">Рим</h1><div class="cd" id="cd"></div></div>
     <p id="sub"></p>
       </div>
   <svg class="sky" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -130,8 +132,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 /* ===== ДАННИ ЗА ПЪТУВАНЕТО: за нова дестинация сменете само тук ===== */
 const TRIP={city:"Рим",dates:"10–13 януари 2027 · 3 души · 3 нощувки"};
 const FLIGHTS=[
-  {lbl:"Отиване · неделя, 10.01",from:"София",fromC:"SOF",dep:"07:10",to:"Рим Фиумичино",toC:"FCO",arr:"08:15",fl:"Wizz Air W6 4315"},
-  {lbl:"Връщане · сряда, 13.01",from:"Рим Чампино",fromC:"CIA",dep:"11:00",to:"София",toC:"SOF",arr:"13:45",fl:"Ryanair FR 626"}
+  {lbl:"Отиване · неделя, 10.01",from:"София",fromC:"SOF",dep:"07:10",to:"Рим, Фиумичино",toC:"FCO",arr:"08:15",fl:"Wizz Air W6 4315"},
+  {lbl:"Връщане · сряда, 13.01",from:"Рим, Чампино",fromC:"CIA",dep:"11:00",to:"София",toC:"SOF",arr:"13:45",fl:"Ryanair FR 626"}
 ];
 const STAY={name:"hu Roma Camping in Town",address:"Via Aurelia 831, 00165 Roma",gps:"41.886294,12.4067688",note:"Рецепцията работи денонощно. Настаняване от 14:00, напускане до 10:00."};
 const LEGS=[
@@ -151,14 +153,14 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const dir=(o,d)=>"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(o)+"&destination="+encodeURIComponent(d)+"&travelmode=transit";
 $("#t").textContent=TRIP.city;
 $("#sub").textContent=TRIP.dates;
-$("#flights").innerHTML=FLIGHTS.map(f=>`<div class="card"><div class="lbl">${esc(f.lbl)}</div><div class="route"><div><div class="time">${esc(f.dep)}</div>${esc(f.from)} <span class="sub">${esc(f.fromC)}</span></div><div class="arr">→</div><div><div class="time">${esc(f.arr)}</div>${esc(f.to)} <span class="sub">${esc(f.toC)}</span></div></div><div class="sub">${esc(f.fl)}</div></div>`).join("");
+$("#flights").innerHTML=FLIGHTS.map(f=>`<div class="card"><div class="lbl">${esc(f.lbl)}</div><div class="route"><div><div class="time">${esc(f.dep)}</div><div class="city">${esc(f.from)}</div><div class="code">${esc(f.fromC)}</div></div><div class="arr">→</div><div><div class="time">${esc(f.arr)}</div><div class="city">${esc(f.to)}</div><div class="code">${esc(f.toC)}</div></div></div><div class="sub">${esc(f.fl)}</div></div>`).join("");
 $("#stay").innerHTML=`<b>${esc(STAY.name)}</b><div>${esc(STAY.address)}</div><div class="sub">${esc(STAY.note)}</div><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STAY.gps)}" target="_blank" rel="noopener">На картата</a>`;
 const KEY="trip-rome-2027";
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(KEY+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}}};
 const eur=n=>"€"+n.toFixed(2).replace(".",",");
 /* countdown */
 const cd=()=>{const now=Date.now(),a=Date.parse(START),b=Date.parse(END);let h;
-  if(now<a){const ms=a-now,d=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5);h=d>0?`<b>${d} ${d===1?"ден":"дни"}</b>и ${hh} ч до полета`:`<b>${hh} ч</b>до полета`;}
+  if(now<a){const ms=a-now,d=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5);h=d>0?`<b>${d} ${d===1?"ден":"дни"} ${hh} ч</b><span>до полета</span>`:`<b>${hh} ч</b><span>до полета</span>`;}
   else if(now<b)h="<b>Приятно пътуване!</b>";else h="<b>Добре дошли у дома</b>";
   $("#cd").innerHTML=h;};
 cd();setInterval(cd,60000);
