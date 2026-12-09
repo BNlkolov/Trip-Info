@@ -55,7 +55,7 @@ button.btn{border:0;font:inherit;font-weight:600;cursor:pointer}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
-.tbl td{padding:8px 4px;border-bottom:1px solid var(--line)}
+.tbl td{padding:8px 4px;border-bottom:1px solid var(--line);font-weight:700}
 .tbl td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pos{color:light-dark(#1d6b2a,#7fd08f)}.neg{color:light-dark(var(--red),#f0a58f)}
 .wx{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:8px}
@@ -188,7 +188,7 @@ const calc=()=>{const tot=exps.reduce((a,x)=>a+x.a,0),share=tot/names.length,bal
 const drawBudget=()=>{$("#eWho").innerHTML=names.map((n,i)=>`<option value="${i}">${esc(n)} плати</option>`).join("");
   $("#exps").innerHTML=exps.map((x,i)=>`<tr><td>${esc(x.t)}</td><td>${esc(names[x.w]??"")}</td><td class="n">${eur(x.a)}</td><td style="width:44px"><button class="x" type="button" data-x="${i}" aria-label="Изтрий">×</button></td></tr>`).join("");
   const r=calc();
-  $("#bal").innerHTML=exps.length?`<p><b>Общо ${eur(r.tot)}</b> · по ${eur(r.share)} на човек</p>${r.moves.length?r.moves.map(([a,b,m])=>`<div>${esc(names[a])} дава на ${esc(names[b])} <b>${eur(m)}</b></div>`).join(""):"<div>Всички са на чисто.</div>"}`:`<p class="sub">Още няма разходи. Добавете първия, например билетите за Cotral.</p>`;};
+  $("#bal").innerHTML=exps.length?`<p><b>Общо ${eur(r.tot)} · по ${eur(r.share)} на човек</b></p>${r.moves.length?r.moves.map(([a,b,m])=>`<div>${esc(names[a])} дава на ${esc(names[b])} <b>${eur(m)}</b></div>`).join(""):"<div>Всички са на чисто.</div>"}`:`<p class="sub">Още няма разходи. Добавете първия, например билетите за Cotral.</p>`;};
 const shared=!!(DB.url&&DB.key),H={apikey:DB.key,"Content-Type":"application/json"};if(DB.key.startsWith("eyJ"))H.Authorization="Bearer "+DB.key;
 const api=(q,o={})=>fetch(DB.url+"/rest/v1/trip_expenses"+q,{...o,headers:{...H,...(o.headers||{})}}).then(r=>{if(!r.ok)throw r;return r.status===204?null:r.json()});
 const setSync=t=>{$("#sync").textContent=t};
