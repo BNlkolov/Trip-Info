@@ -44,7 +44,12 @@ h2{font-size:28px;color:light-dark(var(--red),#f0a58f);margin:24px 0 10px}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--red);color:#fff;text-decoration:none;font-weight:600;margin-top:6px}
 .btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .cd{background:#6e1a10;color:#ffe3c9;text-align:center;padding:10px 16px 12px;font-size:16px}
-.cd b{font-family:Cinzel,Georgia,serif;font-size:24px;color:#ffd79a;white-space:nowrap;margin:0 6px}
+.cd>b{font-family:Cinzel,Georgia,serif;font-size:24px;color:#ffd79a}
+.cdl{font-size:15px;margin-bottom:4px}
+.units{display:flex;justify-content:center;gap:clamp(8px,4vw,22px)}
+.u{display:flex;flex-direction:column;align-items:center;min-width:3.2em}
+.u b{font-family:Cinzel,Georgia,serif;font-size:clamp(28px,8vw,38px);line-height:1;color:#ffd79a;font-variant-numeric:tabular-nums}
+.u span{font-size:13px;color:#ffe3c9;margin-top:2px}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line)}
 .chk input[type=checkbox]{width:22px;height:22px;accent-color:var(--red);flex:none}
 .chk label{flex:1}.chk.on label{text-decoration:line-through;color:var(--mut)}
@@ -181,11 +186,13 @@ const KEY="trip-rome-2027";
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(KEY+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}}};
 const eur=n=>"€"+n.toFixed(2).replace(".",",");
 /* countdown */
-const cd=()=>{const now=Date.now(),a=Date.parse(START),b=Date.parse(END);let h;
-  if(now<a){const ms=a-now,d=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5);h=d>0?`Остават<b>${d} ${d===1?"ден":"дни"} ${hh} ч</b>до полета`:`Остават<b>${hh} ч</b>до полета`;}
-  else if(now<b)h="<b>Приятно пътуване!</b>";else h="<b>Добре дошли у дома</b>";
-  $("#cd").innerHTML=h;};
-cd();setInterval(cd,60000);
+const cdBox=$("#cd");
+const cd=()=>{const now=Date.now(),a=Date.parse(START),b=Date.parse(END);
+  if(now>=a){cdBox.innerHTML=now<b?"<b>Приятно пътуване!</b>":"<b>Добре дошли у дома</b>";return;}
+  let t=Math.floor((a-now)/1000);const v=[Math.floor(t/86400),Math.floor(t%86400/3600),Math.floor(t%3600/60),t%60];
+  if(!cdBox.querySelector(".u")){cdBox.innerHTML='<div class="cdl">Остават до полета</div><div class="units">'+["дни","часа","мин","сек"].map(l=>`<div class="u"><b></b><span>${l}</span></div>`).join("")+'</div>';}
+  cdBox.querySelectorAll(".u b").forEach((el,k)=>{el.textContent=k?String(v[k]).padStart(2,"0"):v[k];});};
+cd();setInterval(cd,1000);
 /* weather */
 const WC=c=>c===0?"ясно":c<=2?"малко облаци":c===3?"облачно":c<=48?"мъгла":c<=67?"дъжд":c<=77?"сняг":c<=82?"превалявания":"гръмотевици";
 $("#wx").innerHTML=`<p style="margin:0">${esc(WX.avg)}</p><p class="sub" id="wxs">Прогнозата за 10–13 януари ще се появи тук автоматично около 16 дни преди пътуването.</p>`;
