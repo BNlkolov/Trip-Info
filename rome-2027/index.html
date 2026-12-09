@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Пътуване Рим</title>
-<meta name="claude:search" content="Кратка мобилна страница за пътуване до Рим на български: полетите с дати и часове, мястото за спане и вариантите за придвижване от летището до него и обратно, с бутони за маршрут в Google Maps. Има обратно броене, прогноза за времето, списък за багажа, бюджет за делене на разходите и спешни телефони. Червена заглавна лента със силует на Рим и карти с варианти.">
+<meta name="claude:search" content="Кратка мобилна страница за пътуване до Рим на български: полетите с дати и часове, мястото за спане и вариантите за придвижване от летището до него и обратно, с бутони за маршрут в Google Maps. Има обратно броене, прогноза за времето, списък за багажа, общи разходи за делене и спешни телефони. Червена заглавна лента със силует на Рим и карти с варианти.">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday travel, short and practical
@@ -41,8 +41,9 @@ h2{font-size:28px;color:light-dark(var(--red),#f0a58f);margin:24px 0 10px}
 .opt p{margin:2px 0 0;color:var(--mut);font-size:15px}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--red);color:#fff;text-decoration:none;font-weight:600;margin-top:6px}
 .btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.cd{display:inline-block;margin:2px 0 10px;background:rgba(0,0,0,.25);border-radius:12px;padding:6px 14px;font-weight:600}
-.cd b{font-family:Cinzel,Georgia,serif;font-size:28px;color:#ffd79a;margin-right:6px}
+.cd{position:absolute;z-index:2;top:12px;right:max(3vw,12px);background:rgba(0,0,0,.3);border-radius:12px;padding:6px 12px;font-weight:600;text-align:right;line-height:1.2;max-width:45%}
+.cd b{display:block;font-family:Cinzel,Georgia,serif;font-size:26px;color:#ffd79a}
+.cov-in{position:relative}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line)}
 .chk input[type=checkbox]{width:22px;height:22px;accent-color:var(--red);flex:none}
 .chk label{flex:1}.chk.on label{text-decoration:line-through;color:var(--mut)}
@@ -65,10 +66,10 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 </head>
 <body>
 <header class="cover">
+  <div class="cd" id="cd"></div>
   <div class="cov-in">
     <h1 id="t">Рим</h1>
     <p id="sub"></p>
-    <div class="cd" id="cd"></div>
       </div>
   <svg class="sky" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
@@ -108,9 +109,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
   <div class="card"><div id="list"></div>
     <form class="add" id="addItem"><input type="text" id="newItem" placeholder="Добави нещо…" aria-label="Нов ред"><button class="btn" type="submit">Добави</button></form>
     <p class="sub">Отметките се пазят на този телефон.</p></div>
-  <h2>Бюджет</h2>
+  <h2>Общи разходи</h2>
   <div class="card">
-    <div class="names" id="names"></div>
     <form class="add" id="addExp">
       <input type="text" id="eWhat" placeholder="За какво" aria-label="За какво">
       <input type="text" id="eAmt" placeholder="€" inputmode="decimal" aria-label="Сума в евро" style="flex:0 1 110px">
@@ -120,7 +120,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
     <table class="tbl" id="exps"></table>
     <div id="bal"></div>
     <button class="btn" type="button" id="copy" style="margin-top:10px">Копирай сметката</button> <span class="sub" id="copied"></span>
-    <p class="sub">Разходите се делят по равно между тримата. Записват се само на този телефон, затова е добре един човек да води бюджета и да прати сметката в чата.</p>
+    <p class="sub">Разходите се делят по равно между Бобан, Стоян и Явор. Записват се само на този телефон, затова е добре един човек да води бюджета и да прати сметката в чата.</p>
   </div>
   <h2>При спешност</h2>
   <div class="card sos" id="sos"></div>
@@ -143,6 +143,7 @@ const LEGS=[
 const START="2027-01-10T07:10:00+02:00", END="2027-01-13T13:45:00+02:00";
 const WX={lat:41.8863,lon:12.4068,from:"2027-01-10",to:"2027-01-13",avg:"Обикновено през януари в Рим е 3–13°C и често вали. Вземете яке, шал и непромокаеми обувки."};
 const CHECK=["Лична карта","Европейска здравна карта (ЕЗОК)","Бордна карта Wizz Air (в приложението)","Бордна карта Ryanair (онлайн check-in)","Ръчен багаж по размерите на двете авиокомпании","Зарядно и външна батерия","Банкова карта и малко кеш в евро","Яке, шал, чадър","Удобни обувки","Билети за Cotral (от Tabacchi на летището)"];
+const TRAVELERS=["Бобан","Стоян","Явор"];
 const SOS={eu:"112",embassy:{name:"Посолство на България в Рим",addr:"Via Pietro Paolo Rubens 21, 00197 Roma",tel:["+39 06 322 46 40","+39 06 322 46 43"],duty:"+39 349 492 7764",consul:"+39 06 360 04367"}};
 /* ===== КРАЙ НА ДАННИТЕ ===== */
 const $=s=>document.querySelector(s);
@@ -157,7 +158,7 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(KEY+k));return
 const eur=n=>"€"+n.toFixed(2).replace(".",",");
 /* countdown */
 const cd=()=>{const now=Date.now(),a=Date.parse(START),b=Date.parse(END);let h;
-  if(now<a){const ms=a-now,d=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5);h=d>0?`<b>${d}</b> ${d===1?"ден":"дни"} и ${hh} ч до полета`:`<b>${hh}</b> ч до полета`;}
+  if(now<a){const ms=a-now,d=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5);h=d>0?`<b>${d} ${d===1?"ден":"дни"}</b>и ${hh} ч до полета`:`<b>${hh} ч</b>до полета`;}
   else if(now<b)h="<b>Приятно пътуване!</b>";else h="<b>Добре дошли у дома</b>";
   $("#cd").innerHTML=h;};
 cd();setInterval(cd,60000);
@@ -177,8 +178,7 @@ $("#list").addEventListener("click",e=>{const d=e.target.dataset.del;if(d!=null)
 $("#addItem").addEventListener("submit",e=>{e.preventDefault();const v=$("#newItem").value.trim();if(!v)return;extra.push(v);store.set("-extra",extra);$("#newItem").value="";drawList();});
 drawList();
 /* budget */
-let names=store.get("-names",["Човек 1","Човек 2","Човек 3"]),exps=store.get("-exps",[]);
-const drawNames=()=>{$("#names").innerHTML=names.map((n,i)=>`<input type="text" id="n${i}" data-n="${i}" value="${esc(n)}" aria-label="Име ${i+1}">`).join("");};
+const names=TRAVELERS;let exps=store.get("-exps",[]);
 const calc=()=>{const tot=exps.reduce((a,x)=>a+x.a,0),share=tot/names.length,bal=names.map((_,i)=>exps.filter(x=>x.w===i).reduce((a,x)=>a+x.a,0)-share);
   const deb=bal.map((b,i)=>({i,b})).filter(x=>x.b<-0.005).map(x=>({...x,b:-x.b})),cre=bal.map((b,i)=>({i,b})).filter(x=>x.b>0.005),moves=[];
   for(const d of deb){for(const c of cre){if(d.b<0.005)break;const m=Math.min(d.b,c.b);if(m<0.005)continue;moves.push([d.i,c.i,m]);d.b-=m;c.b-=m;}}
@@ -187,13 +187,12 @@ const drawBudget=()=>{$("#eWho").innerHTML=names.map((n,i)=>`<option value="${i}
   $("#exps").innerHTML=exps.map((x,i)=>`<tr><td>${esc(x.t)}</td><td>${esc(names[x.w]??"")}</td><td class="n">${eur(x.a)}</td><td style="width:44px"><button class="x" type="button" data-x="${i}" aria-label="Изтрий">×</button></td></tr>`).join("");
   const r=calc();
   $("#bal").innerHTML=exps.length?`<p><b>Общо ${eur(r.tot)}</b> · по ${eur(r.share)} на човек</p>${r.moves.length?r.moves.map(([a,b,m])=>`<div>${esc(names[a])} дава на ${esc(names[b])} <b>${eur(m)}</b></div>`).join(""):"<div>Всички са на чисто.</div>"}`:`<p class="sub">Още няма разходи. Добавете първия, например билетите за Cotral.</p>`;};
-$("#names").addEventListener("input",e=>{const i=e.target.dataset.n;if(i!=null){names[+i]=e.target.value||"Човек "+(+i+1);store.set("-names",names);drawBudget();}});
 $("#addExp").addEventListener("submit",e=>{e.preventDefault();const a=parseFloat(String($("#eAmt").value).replace(",","."));if(!(a>0))return;exps.push({t:$("#eWhat").value.trim()||"Разход",a,w:+$("#eWho").value});store.set("-exps",exps);$("#eWhat").value="";$("#eAmt").value="";drawBudget();});
 $("#exps").addEventListener("click",e=>{const i=e.target.dataset.x;if(i!=null){exps.splice(+i,1);store.set("-exps",exps);drawBudget();}});
-$("#copy").addEventListener("click",()=>{const r=calc();const txt=["Бюджет Рим",...exps.map(x=>`${x.t}: ${eur(x.a)} (${names[x.w]})`),`Общо ${eur(r.tot)}, по ${eur(r.share)} на човек`,...r.moves.map(([a,b,m])=>`${names[a]} → ${names[b]}: ${eur(m)}`)].join("\n");
+$("#copy").addEventListener("click",()=>{const r=calc();const txt=["Общи разходи Рим",...exps.map(x=>`${x.t}: ${eur(x.a)} (${names[x.w]})`),`Общо ${eur(r.tot)}, по ${eur(r.share)} на човек`,...r.moves.map(([a,b,m])=>`${names[a]} → ${names[b]}: ${eur(m)}`)].join("\n");
   const ok=()=>{$("#copied").textContent="Копирано";};
   try{navigator.clipboard.writeText(txt).then(ok,()=>{$("#copied").textContent="Не се копира";});}catch(e){$("#copied").textContent="Не се копира";}});
-drawNames();drawBudget();
+drawBudget();
 /* sos */
 const E=SOS.embassy;
 $("#sos").innerHTML=`<div><span class="big">${SOS.eu}</span> Единен номер за спешни случаи (полиция, линейка, пожарна)</div>
